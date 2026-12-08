@@ -41,13 +41,18 @@ if ((Test-Path $GeminiDst) -and (-not $Force)) {
     Write-Host "  [ok] Installed global auto-router -> $GeminiDst"
 }
 
-# 3. Optionally install starter protojson hooks globally
+# 3. Install telemetry & 3-day skill janitor scripts (always available as CLI tools)
+$ScriptsDst = Join-Path $Target "scripts"
+New-Item -ItemType Directory -Force -Path $ScriptsDst | Out-Null
+Copy-Item -Path (Join-Path $ScriptDir ".agents\scripts\token-monitor.py") -Destination $ScriptsDst -Force
+Copy-Item -Path (Join-Path $ScriptDir ".agents\scripts\skill-janitor.py") -Destination $ScriptsDst -Force
+Write-Host "  [ok] Installed token monitor & 3-day skill janitor -> $ScriptsDst"
+
+# 4. Optionally install starter protojson hooks globally
 if ($WithHooks) {
     $HooksDst = Join-Path $Target "hooks.json"
-    $ScriptsDst = Join-Path $Target "scripts"
-    New-Item -ItemType Directory -Force -Path $ScriptsDst | Out-Null
     Copy-Item -Path (Join-Path $ScriptDir ".agents\scripts\*.py") -Destination $ScriptsDst -Force
-    Write-Host "  [ok] Installed hook scripts -> $ScriptsDst"
+    Write-Host "  [ok] Installed all hook scripts -> $ScriptsDst"
 
     if ((Test-Path $HooksDst) -and (-not $Force)) {
         Write-Host "  [skip] $HooksDst already exists (re-run with -Force to back up and replace, or merge from .agents\hooks.json)"
@@ -77,11 +82,12 @@ if ($WithHooks) {
         Write-Host "  [ok] Installed global hooks -> $HooksDst"
     }
 } else {
-    Write-Host "  [info] Starter hooks not installed globally (pass -WithHooks, or copy .agents\ into individual repos)."
+    Write-Host "  [info] Starter hooks not installed globally (pass -WithHooks to enable auto-monitoring & 3-day skill auto-sleep, or copy .agents\ into individual repos)."
 }
 
 Write-Host ""
 Write-Host "Done! Next steps:"
 Write-Host "  - In any repo, ask Antigravity: 'set up Antigravity for this project' (triggers antigravity-setup)"
-Write-Host "  - On 50+ file repos, run 'graphify extract .' or ask to build a local AST graph"
+Write-Host "  - View token usage & before/after reduction: python `"$ScriptsDst\token-monitor.py`" --report"
+Write-Host "  - Inspect/sleep skills unused >=3 days:      python `"$ScriptsDst\skill-janitor.py`" --status"
 Write-Host "  - Optional: validate plugin with 'agy plugin validate --strict `"$PluginDir`"'"

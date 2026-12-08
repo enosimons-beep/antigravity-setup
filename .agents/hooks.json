@@ -8,6 +8,36 @@
       }
     ]
   },
+  "skill-3day-auto-sleep": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/skill-janitor.py --hook-session-start",
+        "timeout": 5
+      }
+    ]
+  },
+  "token-and-skill-monitor": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/token-monitor.py --hook-post-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/token-monitor.py --hook-stop",
+        "timeout": 5
+      }
+    ]
+  },
   "protect-sensitive-and-lockfiles": {
     "PreToolUse": [
       {

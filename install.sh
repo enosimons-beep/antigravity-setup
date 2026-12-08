@@ -75,14 +75,19 @@ else
   echo "  [ok] Installed global auto-router -> ${GEMINI_DST}"
 fi
 
-# 3. Optionally install starter protojson hooks globally
+# 3. Install telemetry & 3-day skill janitor scripts (always available as CLI tools)
+SCRIPTS_DST="${TARGET_DIR}/scripts"
+mkdir -p "${SCRIPTS_DST}"
+cp "${SCRIPT_DIR}/.agents/scripts/token-monitor.py" "${SCRIPT_DIR}/.agents/scripts/skill-janitor.py" "${SCRIPTS_DST}/"
+chmod +x "${SCRIPTS_DST}/token-monitor.py" "${SCRIPTS_DST}/skill-janitor.py"
+echo "  [ok] Installed token monitor & 3-day skill janitor -> ${SCRIPTS_DST}"
+
+# 4. Optionally install starter protojson hooks globally
 if [[ "${WITH_HOOKS}" -eq 1 ]]; then
   HOOKS_DST="${TARGET_DIR}/hooks.json"
-  SCRIPTS_DST="${TARGET_DIR}/scripts"
-  mkdir -p "${SCRIPTS_DST}"
   cp "${SCRIPT_DIR}/.agents/scripts/"*.py "${SCRIPTS_DST}/"
   chmod +x "${SCRIPTS_DST}/"*.py
-  echo "  [ok] Installed hook scripts -> ${SCRIPTS_DST}"
+  echo "  [ok] Installed all hook scripts -> ${SCRIPTS_DST}"
 
   if [[ -f "${HOOKS_DST}" && "${FORCE}" -eq 0 ]]; then
     echo "  [skip] ${HOOKS_DST} already exists (re-run with --force to back up and replace, or merge from .agents/hooks.json)"
@@ -95,11 +100,12 @@ if [[ "${WITH_HOOKS}" -eq 1 ]]; then
     echo "  [ok] Installed global hooks -> ${HOOKS_DST}"
   fi
 else
-  echo "  [info] Starter hooks not installed globally (pass --with-hooks, or copy .agents/ into individual repos)."
+  echo "  [info] Starter hooks not installed globally (pass --with-hooks to enable auto-monitoring & 3-day skill auto-sleep, or copy .agents/ into individual repos)."
 fi
 
 echo ""
 echo "Done! Next steps:"
 echo "  - In any repo, ask Antigravity: 'set up Antigravity for this project' (triggers antigravity-setup)"
-echo "  - On 50+ file repos, run 'graphify extract .' or ask to build a local AST graph"
+echo "  - View token usage & before/after reduction: python3 \"${SCRIPTS_DST}/token-monitor.py\" --report"
+echo "  - Inspect/sleep skills unused >=3 days:      python3 \"${SCRIPTS_DST}/skill-janitor.py\" --status"
 echo "  - Optional: validate plugin with 'agy plugin validate --strict \"${PLUGIN_DIR}\"'"

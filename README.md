@@ -69,10 +69,34 @@ Copy `.agents/` into any repository root to enable workspace-scoped lifecycle ho
 | Hook Name | Event | Default | What It Does |
 | :--- | :--- | :--- | :--- |
 | `session-context-router` | `SessionStart` | Enabled | `<50ms` check for `graphify-out/graph.json`, `CONTEXT.md`, and frontend stacks (`package.json`), injecting one concise Turn-1 routing hint. |
+| `skill-3day-auto-sleep` | `SessionStart` | Enabled | Moves unpinned skills in `~/.gemini/config/skills/` unused for `>= 3` days into `~/.gemini/config/skills-dormant/` so Antigravity skips loading their descriptions into every prompt. |
+| `token-and-skill-monitor` | `PostToolUse`, `Stop` | Enabled | Logs `lookup_skill` / `lookup_skills` timestamps and per-session token estimates into `~/.gemini/config/telemetry/` for before/after reduction tracking. |
 | `protect-sensitive-and-lockfiles` | `PreToolUse` | Enabled | Blocks (`decision: "deny"`) direct edits to `.env*` (except `.env.example`/`.sample`/`.template`), `credentials.json`, `secrets.*`, and package lockfiles. |
 | `confirm-risky-commands` | `PreToolUse` | Enabled | Forces explicit approval (`decision: "force_ask"`) for destructive/production commands (`prisma migrate deploy`, `supabase db push`, `terraform apply/destroy`, `kubectl delete`, `git push --force`). |
 | `auto-format-on-edit` | `PostToolUse` | Enabled | Silently formats edited files with Prettier, Ruff, `gofmt`, or `rustfmt` (if installed) while keeping `stdout` strictly `{}`. |
 | `verify-types-before-stop` | `Stop` | Disabled (`"enabled": false`) | Runs `tsc --noEmit` or `ruff check .` on dirty repos with `continuationActive` + `terminationReason == "NO_TOOL_CALL"` loop protection. Flip `"enabled": true` to activate. |
+
+---
+
+## Token Monitoring & 3-Day Skill Auto-Sleep CLI
+
+```bash
+# View before/after token reduction, active vs. dormant skill overhead, and recent skill usage
+python3 ~/.gemini/config/scripts/token-monitor.py --report --days 7
+
+# Inspect local skills and idle age (default stale threshold: 3 days)
+python3 ~/.gemini/config/scripts/skill-janitor.py --status
+
+# Preview or sleep skills unused for >= 3 days (moves to ~/.gemini/config/skills-dormant/)
+python3 ~/.gemini/config/scripts/skill-janitor.py --sweep --dry-run
+python3 ~/.gemini/config/scripts/skill-janitor.py --sweep
+
+# Restore a sleeping skill anytime (or pin a skill so it never sleeps)
+python3 ~/.gemini/config/scripts/skill-janitor.py --wake <skill-name>
+python3 ~/.gemini/config/scripts/skill-janitor.py --pin <skill-name>
+```
+
+> **Note on account-synced skills (`~/.gemini/skills/`)**: Skills synced via **Customizations > Skills** are managed by your Antigravity account rather than `~/.gemini/config/skills/`. `skill-janitor.py --status` measures their exact per-turn prompt token cost and flags packs you can toggle off in **Customizations > Skills** (or via `update_skill(name=..., enabled=False)`).
 
 ---
 
