@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-setup",
+  "description": "Antigravity setup & automation recommender plus AST-first Graphify codebase knowledge graph skills.",
+  "author": {
+    "name": "enosimons-beep",
+    "url": "https://github.com/enosimons-beep"
+  },
+  "homepage": "https://github.com/enosimons-beep/antigravity-setup",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/enosimons-beep/antigravity-setup.git"
+  }
+}

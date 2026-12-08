@@ -1,0 +1,63 @@
+{
+  "session-context-router": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/session-router.py",
+        "timeout": 5
+      }
+    ]
+  },
+  "protect-sensitive-and-lockfiles": {
+    "PreToolUse": [
+      {
+        "matcher": "replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/guard-files.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "confirm-risky-commands": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/guard-commands.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "auto-format-on-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/post-edit-format.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "verify-types-before-stop": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/verify-on-stop.py",
+        "timeout": 30
+      }
+    ]
+  }
+}
